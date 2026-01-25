@@ -1,121 +1,60 @@
 version: 2.1
 
 orbs:
-  node: circleci/node@5.0
-  docker: circleci/docker@2.2
-  slack: circleci/slack@4.12
-
-executors:
-  node-docker:
-    docker:
-      - image: cimg/node:18.17
-    resource_class: small
-
-commands:
-  setup-environment:
-    steps:
-      - checkout
-      - node/install:
-          node-version: '18.17'
-      - node/install-packages:
-          pkg-manager: npm
-          app-dir: ./app
-          cache-key: v2-deps-{{ checksum "app/package-lock.json" }}
-  
-  run-tests:
-    steps:
-      - run:
-          name: Run tests
-          command: npm test
-          working_directory: ./app
-      - store_test_results:
-          path: ./app/test-results
-      - store_artifacts:
-          path: ./app/coverage
-          destination: coverage-report
+  node: circleci/node@5.1.0
 
 jobs:
   test:
-    executor: node-docker
-    steps:
-      - setup-environment
-      - run-tests
-  
-  build-and-push-docker:
     docker:
-      - image: cimg/base:2023.09
-    resource_class: medium
+      - image: cimg/node:18.20.0
     steps:
       - checkout
-      
-      - setup-docker:
-          version: 20.10
-      
-      - docker/check:
-          docker-username: DOCKERHUB_USERNAME
-          docker-password: DOCKERHUB_PASSWORD
-      
+      - node/install-packages:
+          pkg-manager: npm
+          app-dir: app
       - run:
-          name: Build Docker image
+          name: Run tests
           command: |
             cd app
-            docker build -t $DOCKERHUB_USERNAME/demo-app:${CIRCLE_SHA1} .
-            docker build -t $DOCKERHUB_USERNAME/demo-app:latest .
-      
-      - docker/push:
-          digest-path: /tmp/digest.txt
-          image: $DOCKERHUB_USERNAME/demo-app
-          tag: $CIRCLE_SHA1,latest
-      
+            npm test
+      - store_artifacts:
+          path: app/coverage
+          destination: coverage
+  
+  build:
+    docker:
+      - image: cimg/base:2024.01
+    steps:
+      - checkout
+      - setup_remote_docker:
+          version: 20.10.23
       - run:
-          name: Verify pushed image
+          name: Build and push Docker image
           command: |
-            echo "Image poussée avec succès:"
-            echo "$DOCKERHUB_USERNAME/demo-app:$CIRCLE_SHA1"
-            echo "$DOCKERHUB_USERNAME/demo-app:latest"
-      
+            cd app
+            docker build -t ${DOCKERHUB_USERNAME}/demo-app:${CIRCLE_SHA1} .
+            echo "${DOCKERHUB_PASSWORD}" | docker login -u "${DOCKERHUB_USERNAME}" --password-stdin
+            docker push ${DOCKERHUB_USERNAME}/demo-app:${CIRCLE_SHA1}
+  
+  deploy:
+    docker:
+      - image: cimg/base:2024.01
+    steps:
       - run:
           name: Simulate deployment
           command: |
-            echo "🚀 Simulation de déploiement..."
-            echo "Image: $DOCKERHUB_USERNAME/demo-app"
-            echo "Tag: $CIRCLE_SHA1"
-            echo "Build: $CIRCLE_BUILD_NUM"
-            echo "Date: $(date)"
-            
-            # Simulation simple
-            sleep 3
-            echo "✅ Déploiement simulé avec succès!"
+            echo "Deploying demo-app:${CIRCLE_SHA1}"
+            echo "Deployment successful!"
 
 workflows:
-  docker-pipeline:
+  version: 2
+  test-build-deploy:
     jobs:
-      - test:
-          context: 
-            - docker-creds
-            - slack-creds
-      
-      - build-and-push-docker:
+      - test
+      - build:
           requires:
             - test
-          filters:
-            branches:
-              only: main
-          context: 
-            - docker-creds
-            - slack-creds
-      
-      - slack/notify:
+          context: docker-creds
+      - deploy:
           requires:
-            - build-and-push-docker
-          event: pass
-          template: success_tagged_deploy_1
-          channel: 'ci-notifications'
-          context: slack-creds
-      
-      - slack/on-fail:
-          event: fail
-          template: basic_fail_1
-          channel: 'ci-notifications'
-          mentions: 'here'
-          context: slack-creds
+            - build
