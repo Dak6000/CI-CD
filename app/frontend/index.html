@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard CI/CD DevOps</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>DevOps CI/CD Dashboard</h1>
+            </div>
+            <div class="status-badge" id="statusBadge">
+                <span class="status-dot"></span>
+                <span class="status-text">Chargement...</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="hero">
+                <h2>Démonstration des Pipelines CI/CD</h2>
+                <p class="subtitle">Visualisez les étapes d'intégration et déploiement continus avec GitHub Actions et CircleCI</p>
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-code-branch"></i>
+                        <h3>2</h3>
+                        <p>Pipelines CI/CD</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-cogs"></i>
+                        <h3>8</h3>
+                        <p>Étapes GitHub Actions</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-play-circle"></i>
+                        <h3>6</h3>
+                        <p>Étapes CircleCI</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-check-circle"></i>
+                        <h3 id="healthStatus">--</h3>
+                        <p>Statut Santé</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="pipelines-section">
+                <div class="section-header">
+                    <h2><i class="fab fa-github"></i> GitHub Actions Pipeline</h2>
+                    <button class="btn-simulate" onclick="simulatePipeline('github')">
+                        <i class="fas fa-play"></i> Simuler l'exécution
+                    </button>
+                </div>
+                
+                <div class="pipeline-steps" id="githubSteps">
+                    <!-- Les étapes seront chargées dynamiquement -->
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des étapes...
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <h2><i class="fas fa-circle"></i> CircleCI Pipeline</h2>
+                    <button class="btn-simulate" onclick="simulatePipeline('circleci')">
+                        <i class="fas fa-play"></i> Simuler l'exécution
+                    </button>
+                </div>
+                
+                <div class="pipeline-steps" id="circleciSteps">
+                    <!-- Les étapes seront chargées dynamiquement -->
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement des étapes...
+                    </div>
+                </div>
+            </section>
+
+            <section class="phases-section">
+                <h2><i class="fas fa-project-diagram"></i> Phases du Pipeline CI/CD</h2>
+                <div class="phases-container">
+                    <div class="phase-card" id="phase-ci">
+                        <div class="phase-header">
+                            <i class="fas fa-sync-alt"></i>
+                            <h3>Intégration Continue (CI)</h3>
+                        </div>
+                        <ul class="phase-steps">
+                            <!-- Rempli dynamiquement -->
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card" id="phase-cd">
+                        <div class="phase-header">
+                            <i class="fas fa-rocket"></i>
+                            <h3>Livraison Continue (CD)</h3>
+                        </div>
+                        <ul class="phase-steps">
+                            <!-- Rempli dynamiquement -->
+                        </ul>
+                    </div>
+                    
+                    <div class="phase-card" id="phase-monitoring">
+                        <div class="phase-header">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>Monitoring</h3>
+                        </div>
+                        <ul class="phase-steps">
+                            <!-- Rempli dynamiquement -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="api-section">
+                <h2><i class="fas fa-code"></i> API Endpoints</h2>
+                <div class="endpoints-grid">
+                    <div class="endpoint-card">
+                        <div class="endpoint-method get">GET</div>
+                        <div class="endpoint-info">
+                            <code>/api/sante</code>
+                            <p>Vérification de santé de l'application</p>
+                        </div>
+                        <button class="btn-test" onclick="testEndpoint('/api/sante')">
+                            <i class="fas fa-play"></i> Tester
+                        </button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <div class="endpoint-method get">GET</div>
+                        <div class="endpoint-info">
+                            <code>/api/ci-cd-steps</code>
+                            <p>Liste des étapes CI/CD</p>
+                        </div>
+                        <button class="btn-test" onclick="testEndpoint('/api/ci-cd-steps')">
+                            <i class="fas fa-play"></i> Tester
+                        </button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <div class="endpoint-method get">GET</div>
+                        <div class="endpoint-info">
+                            <code>/api/info</code>
+                            <p>Informations système</p>
+                        </div>
+                        <button class="btn-test" onclick="testEndpoint('/api/info')">
+                            <i class="fas fa-play"></i> Tester
+                        </button>
+                    </div>
+                    
+                    <div class="endpoint-card">
+                        <div class="endpoint-method post">POST</div>
+                        <div class="endpoint-info">
+                            <code>/api/traitement</code>
+                            <p>Traitement de données</p>
+                        </div>
+                        <button class="btn-test" onclick="testPostEndpoint()">
+                            <i class="fas fa-play"></i> Tester
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="api-response" id="apiResponse">
+                    <div class="response-header">
+                        <h4>Réponse API</h4>
+                        <button class="btn-clear" onclick="clearResponse()">
+                            <i class="fas fa-times"></i> Effacer
+                        </button>
+                    </div>
+                    <pre id="responseContent">Aucune réponse encore</pre>
+                </div>
+            </section>
+
+            <section class="instructions">
+                <h2><i class="fas fa-graduation-cap"></i> Comment ça marche ?</h2>
+                <div class="instructions-content">
+                    <div class="instruction-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Développement</h3>
+                            <p>Les développeurs poussent du code sur la branche principale ou créent des pull requests</p>
+                        </div>
+                    </div>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Intégration Continue</h3>
+                            <p>GitHub Actions ou CircleCI démarre automatiquement le pipeline : validation, tests, build</p>
+                        </div>
+                    </div>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Construction Docker</h3>
+                            <p>Création de l'image Docker et tests du conteneur pour assurer la portabilité</p>
+                        </div>
+                    </div>
+                    
+                    <div class="instruction-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>Déploiement</h3>
+                            <p>Déploiement automatique sur l'environnement de staging ou production après validation</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="app-info">
+                    <h3>DevOps CI/CD Demo</h3>
+                    <p>Version: <span id="appVersion">1.0.0</span></p>
+                    <p>Dernier déploiement: <span id="lastDeployed">--</span></p>
+                </div>
+                
+                <div class="footer-links">
+                    <a href="/api" target="_blank">Documentation API</a>
+                    <a href="https://github.com/features/actions" target="_blank">GitHub Actions</a>
+                    <a href="https://circleci.com/" target="_blank">CircleCI</a>
+                    <a href="https://docs.docker.com/" target="_blank">Docker Docs</a>
+                </div>
+                
+                <div class="system-info">
+                    <p><i class="fas fa-server"></i> Environnement: <span id="environment">--</span></p>
+                    <p><i class="fas fa-microchip"></i> Node.js: <span id="nodeVersion">--</span></p>
+                    <p><i class="fas fa-clock"></i> Uptime: <span id="uptime">--</span></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>Application de démonstration CI/CD - Pour fins éducatives</p>
+                <p class="refresh-note">
+                    <i class="fas fa-sync-alt"></i> 
+                    Le dashboard se met à jour automatiquement toutes les 30 secondes
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
